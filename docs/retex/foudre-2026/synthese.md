@@ -121,6 +121,7 @@ Si les historiques ont expiré, l'origine pourrait rester incertaine.
 
 - **Carte d'interconnexion** : cartes au même niveau électrique, câbles sortant du coffret protégés ou isolés.
 - **Module d'isolement** pour un BA dans un autre coffret ou bâtiment.
+- **Carte de garde** *(à l'étude, non retenue)* : une seule barrière isolante entre le BP et les trois BA. Prometteuse en simulation, jamais essayée ; elle ne protège pas les BA entre eux. Voir [le détail](analyse-experte.md#carte-de-garde).
 - **Logiciel** : déblocage automatique du bus, alerte quand un BA se tait.
 - **Essais sur banc** pour mesurer les seuils calculés.
 - **Remplacement des cartes de l'armoire** : une armoire où chaque bouton commande son circuit sans calculateur, la domotique s'ajoutant en parallèle. Voir [Répondre à l'exigence de résilience](../../etudes/resilience.md).
