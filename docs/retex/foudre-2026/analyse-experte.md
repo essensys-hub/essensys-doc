@@ -876,6 +876,45 @@ C'est la bonne couche physique quand le PIC16F946, dont l'approvisionnement est 
 - **BP** : J31 et le RJ45 sur des bords opposés (ils sont aujourd'hui à 18 mm) ; protection **au pied du microcontrôleur** (55 mm de piste nue aujourd'hui) ; magnétiques Ethernet de 2,25 à 4 kV et capacité de terminaison ≥ 3 kV, ou mieux un Ethernet isolé ou en fibre.
 - **Faisceau** : une paire +15 V / 0 V dédiée ; SDA et SCL torsadées chacune avec un 0 V de signal ; **jamais SCL torsadée avec le +15 V**. Dans un coffret unique : 0,5 m au plus par liaison, 0 V renforcé, pas d'écran ni de PE. Pour un BA déporté : écran repris à 360° sur la barrette PE et isolé du 0 V, 3 m au plus en AWG20, en goulotte séparée du 230 V.
 
+### 11.6 Piste à l'étude : une « carte de garde » entre le BP et l'étoile N2 { #carte-de-garde }
+
+!!! warning "À l'étude, non retenue (décembre 2026)"
+    Cette carte n'est ni routée, ni fabriquée, ni essayée. Les valeurs ci-dessous viennent d'une simulation, pas d'une mesure. Elle ne change pas les priorités du §10 ni la recommandation du §11.2.
+
+**Idée.** Au lieu d'un module d'isolement par BA (§11.3), une seule barrière, placée entre J31 du BP et l'entrée J1 de la carte N2. Elle isole les données et l'alimentation ensemble. N2 dessert ensuite les trois BA. Les adresses, les trames et les firmwares ne changent pas.
+
+<figure markdown="span">
+  ![Schéma de principe. À gauche l'îlot du BP, à droite l'îlot des BA, séparés par une ligne rouge pointillée : 8 mm sans cuivre et une fente. Deux composants seulement l'enjambent : l'isolateur U1 (ISO1640DW) pour SDA et SCL, et le convertisseur U2 (TRI 15-1212) qui transforme le +15 V du BP en +12 V isolé pour les BA. Chaque côté a son régulateur 5 V et ses protections.](schemas/carte-de-garde.svg){ loading=lazy }
+  <figcaption>Schéma de principe de la carte de garde. Rien d'autre que U1 et U2 ne relie les deux côtés.</figcaption>
+</figure>
+
+**Ce que donne la simulation** *[déduit, ngspice, à valider au banc]*. Le bus complet est modélisé : BP, trois BA, câbles, diodes et alimentations. Le choc est une onde combinée de 2 kV, soit environ 960 A quand le chemin est fermé. Chaque case donne le pire de douze essais : toutes les paires entre les quatre cartes, dans les deux sens.
+
+| Configuration | Courant dans une broche du PIC (20 mA admis) | Tension sur U19 (7 V admis) | Diodes du BP (limite de fiche = 1) | Diodes des BA (limite de fiche = 1) |
+|---|---|---|---|---|
+| Actuelle | 14,6 A | 32 V | 5,2 | 4,9 |
+| Étoile N2, 47 Ω, protection du +15 V et BAT54S | 0,06 A | 6,6 V | 2,9 | 2,2 |
+| Étoile N2, carte de garde, 47 Ω et protection du +15 V | 0,3 A | 4,9 V | 0 | 1,9 |
+
+**Ce qu'elle apporte.** Entre le BP et les BA, plus de courant notable sur les lignes jusqu'à 4 kV dans le modèle. Sans elle, les protections du §10 épargnent les circuits intégrés, mais les diodes dépassent encore leur limite, et une diode en court-circuit bloque de nouveau le bus.
+
+**Ce qu'elle n'apporte pas.**
+
+- **Aucune protection entre deux BA** : un choc sur l'un atteint encore les autres par N2. Les valeurs restantes de la dernière ligne viennent toutes de ce cas. Seul un module par BA (§11.3) les sépare.
+- La tension se reporte sur les autres barrières de l'installation, dont l'essai d'isolement reste nécessaire.
+- Elle ne remplace pas l'isolement de l'Ethernet du BP (§10.5).
+
+**Conditions de montage.** Côté BP, R155 et R156 passent à 2,2 kΩ, et D33 et D34 sont remplacées par des protections de 12 pF au plus. **La queue de cochon J8 de N2 vers J31-3 ne doit pas être posée** : elle relierait les deux 0 V et annulerait la barrière.
+
+**À lever avant toute décision :**
+
+1. le niveau bas du BP, sous 0,48 V à l'entrée de l'isolateur : c'est le risque principal, car la fiche du microcontrôleur ne le garantit pas ;
+2. la capacité côté BA, environ 2 nF, pour 400 pF recommandés par la fiche de l'isolateur ;
+3. la consommation des trois BA, jamais mesurée, à laquelle s'ajoute celle du module ESP32 si N2 est en révision B : le total doit rester sous 15 W ;
+4. l'enclenchement des relais sous 12 V, et le redémarrage des BA quand le BP coupe le +15 V.
+
+**Coût** *[estimation]* : environ 100 à 130 € pour un premier prototype à souder soi-même, contre 150 à 250 € pour trois modules d'isolement.
+
 ## 12. Protection de l'installation { #installation }
 
 Ces points relèvent de l'électricien et de l'installateur photovoltaïque.
